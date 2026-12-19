@@ -1,0 +1,99 @@
+/* ARON's packaging palette: black labels, gold lettering and clear bottles.
+   Preserve product pixels and the reference storefront's layout. */
+:root{--ink:#191712;--muted:#776f61;--paper:#f7f4ed;--cream:#eee7d9;--white:#fffefd;--rose:#a58132;--rose-dark:#826222;--rose-soft:#eee3c6;--line:#211b141f;--shadow:0 24px 70px #35291424;--aron-gold:#d4b45e;--aron-light-gold:#ead393;--aron-black:#171610}
+.site-shell{background:#fbf9f4;color:var(--ink)}
+.site-shell .site-header{background:#171610f7;border-bottom:1px solid #a58b3f6b}
+.site-shell .site-header .brand{color:#e6c975}
+.site-shell .site-header .brand small{color:#bca563}
+.site-shell .site-header nav a{color:#c9c2ae}
+.site-shell .site-header nav a.active,.site-shell .site-header nav a:hover{color:#ead393}
+.site-shell .site-header nav a:after{background:#c8a64e}
+.site-shell .header-tools button,.site-shell .header-tools a{color:#e2c77f}
+.site-shell .header-tools .language-toggle{border-color:#756334;color:#e1c77e;background:transparent}
+.site-shell .header-tools .language-toggle:hover{background:#d4b45e;border-color:#d4b45e;color:#171610}
+.site-shell .header-tools i{background:#d4b45e;border-color:#171610;color:#171610}
+.site-shell .menu-button{background:#2c291e}
+.site-shell .menu-button span{background:#e4c777}
+.site-shell .hero-slideshow .slideshow-copy{background:radial-gradient(circle at 50% 44%,#fcf9f2,#eee6d6 72%)}
+.site-shell .slideshow-copy .kicker{color:#92702d}
+.site-shell .hero-slideshow .slideshow-copy h1 em{color:#9b7528}
+.site-shell .slideshow-brand{background:#191712ed;border-color:#b99b4d70;box-shadow:0 8px 24px #21190d29}
+.site-shell .slideshow-brand span{background:#c8a64e;color:#171610}
+.site-shell .slideshow-brand b{color:#e4c777}
+.site-shell .current-slide-color{border-color:#a58b3f40}
+.site-shell .current-slide-color b{color:#7d5d1e}
+.site-shell .showcase-order-button{background:#191712;color:#e4c777;border:1px solid #b49648;box-shadow:0 14px 28px #4e3b1526}
+.site-shell .showcase-order-button:hover{background:#d4b45e;color:#171610;border-color:#d4b45e}
+.site-shell .slide-arrow{border-color:#9c804742;color:#4c3c1d;background:#fffdf6ed}
+.site-shell .slide-arrow:hover{background:#191712;color:#e4c777}
+.site-shell .slide-counter{background:#191712ed;color:#e4c777;border:1px solid #b496484d}
+.site-shell .stage-caption{background:#fffaf0e6;color:#7e6b42}
+.site-shell .slide-thumbnails{background:#fffdf8;border-color:#a58b3f30}
+.site-shell .slide-thumbnails button{background:#f3eee3;color:#756953}
+.site-shell .slide-thumbnails button:hover,.site-shell .slide-thumbnails button.active{border-color:#b49343;color:#191712;background:#fffdf7}
+.site-shell .slide-dots button.active{box-shadow:0 0 0 1.5px #a58132}
+.site-shell .color-card.selected{outline-color:#b49343;box-shadow:0 10px 24px #62501e21}
+.site-shell .color-card:first-child>span,.site-shell .color-card.selected>span{background:#aa8738ed;color:#fffdf7}
+.site-shell .color-card>span{background:#211e17e0}
+.site-shell .color-card>span small{color:#e8dcbb}
+.site-shell .picker-swatches button.active>span{box-shadow:0 0 0 1.5px #a58132}
+.aron-pack-choice{background:#fffdf8;border-color:#d9ccab}
+.aron-pack-choice>svg{color:#a58132}
+.aron-pack-choice small{color:#998b6f}
+.picker-pack-link,.aron-contact-link{color:#896a29;border-color:#b493436b}
+.site-shell .lifestyle-story>div:not(.aron-story-picture){background:radial-gradient(circle,#faf6ed,#eee5d4 75%)}
+.site-shell .lifestyle-story b{color:#806223}
+.site-shell .promise-bar{background:#fffdf8;border-color:#d9cfb9}
+.site-shell .promise-bar svg{color:#98752c}
+.aron-fragrance-notes{background:#fffdf8}
+.notes-grid article{background:#faf7f0;border-color:#ddd1b9}
+.notes-grid article>svg{color:#a58132}
+.notes-grid article>span{color:#b1a17c}
+.notes-grid small{color:#a89a79}
+.notes-pack-price b{color:#916c25}
+.site-shell .order-section{background:#1c1a14;color:#fff9e9}
+.site-shell .order-intro .kicker{color:#d8bf75}
+.site-shell .order-intro h2 em{color:#d4b45e}
+.site-shell .order-intro>p:not(.kicker){color:#c9c0a9}
+.site-shell .order-assurance svg{color:#dbc57f}
+.site-shell .order-assurance span{color:#e8ddc1}
+.site-shell .order-card{border-color:#b496483d;background:#fffefd;box-shadow:0 30px 70px #0004}
+.site-shell .order-summary{background:#f8f4eb;border-color:#e3d7bd}
+.site-shell .order-summary p{color:#9a762b}
+.aron-included-products{background:#faf7ef;border-color:#e5d9be}
+.aron-included-products>span{color:#9a8967}
+.aron-included-products svg{color:#9b7c33}
+.site-shell .customer-fields{background:#faf7ef;border-color:#e4d9bf}
+.site-shell .form-section-title>span{background:#eee3c6;color:#8c6b27}
+.site-shell .form-grid input{border-color:#dfd4bd}
+.site-shell .form-grid input:focus{border-color:#a58132;box-shadow:0 0 0 3px #a581321f}
+.site-shell .quantity-row>div{border-color:#ded1b4}
+.site-shell .quantity-row button{background:#f4efe3;color:#5c471d}
+.site-shell .submit-order{background:#191712;color:#e4c777;border:1px solid #b49648;box-shadow:0 12px 24px #4e3b1526}
+.site-shell .submit-order:hover:not(:disabled){background:#d4b45e;color:#171610}
+.site-shell .form-note{color:#a29477}
+.site-shell .faq{background:#f7f4ed}
+.site-shell .faq summary span{color:#a58132}
+.site-shell .faq details,.site-shell .faq>div:last-child{border-color:#dcd2bc}
+.site-shell footer{background:#15140f;color:#e8dcba}
+.site-shell footer .brand{color:#e6c975}
+.site-shell footer .brand small{color:#b49b55}
+.site-shell footer>p{color:#d1c4a2}
+.site-shell footer>span,.aron-demo-footer{color:#96865f}
+.site-shell .mobile-order{background:#191712;border-color:#bd9f4c;color:#e5cb83;box-shadow:0 15px 40px #2e241552}
+.site-shell .mobile-order b{color:#e9d69e}
+.overlay .dialog{background:#fffdf8}
+.overlay .button-dark{background:#191712;color:#e4c777;border:1px solid #b49648}
+.overlay .button-dark:hover{background:#d4b45e;color:#171610}
+.overlay .cart-pack-note{background:#f1e8d2;color:#92712b}
+.overlay .cart-heading h2 em,.overlay .detail-price,.overlay .total strong{color:#9b7528}
+.overlay .cart-thumb,.overlay .detail-art{background:#eee7d9}
+.overlay .quantity{border-color:#ded1b4}
+.overlay .close{background:#f3edde;color:#6f5828}
+.overlay .checkout-notice,.overlay .success .success-note{background:#f5edda;color:#86724a}
+.toast{background:#191712;border:1px solid #a78a3c;color:#f2e6c5}
+.toast>svg,.toast>button:not(.icon-button){color:#dfc372}
+.site-shell button:focus-visible,.site-shell a:focus-visible,.site-shell summary:focus-visible,.overlay button:focus-visible,.overlay a:focus-visible{outline-color:#a58132}
+/* No tints, filters or blend modes are applied to the product photographs. */
+.site-shell .aron-bottle-visual,.site-shell .aron-pack-photo,.site-shell .aron-bottle-visual>img,.site-shell .aron-pack-photo>img{filter:none;opacity:1;mix-blend-mode:normal}
+@media(width<=1080px){.site-shell .site-header nav{background:#171610;border-color:#a58b3f40}}
