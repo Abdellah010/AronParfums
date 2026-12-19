@@ -1,6 +1,6 @@
 # ARON ecommerce
 
-An Arabic Darija storefront with a French landing-page option, the approved Kolchizwine layout, black and gold branding, and the original bottle colors. A React frontend connects to an Express API and a persistent SQLite database. Node.js 24 or newer is required.
+An Arabic Darija storefront with a French landing-page option, a layout based on the Aursupps reference, ARON black and gold branding, and the original bottle colors. A React frontend connects to an Express API and a persistent SQLite database. Node.js 24 or newer is required.
 
 ## Run locally
 
@@ -51,13 +51,15 @@ API and browser tests use isolated temporary databases and never alter developme
 
 ## Main files
 
-- `src/ReferenceLanding.tsx`: the approved landing-page structure and product storytelling.
-- `src/Storefront.tsx`, `src/CatalogSection.tsx`: live catalog, cart and checkout.
+- `src/ShopLanding.tsx`, `src/shop-design.css`: the new storefront layout, responsive hero, product stories, collections and footer.
+- `src/Storefront.tsx`, `src/CatalogSection.tsx`, `src/ShopElements.tsx`: live product cards, category and collection filters, sorting, search, load-more, cart and checkout.
 - `src/Admin.tsx`: authenticated administration.
 - `server/`: API, database, sessions and catalog seed.
 - `public/images/`: existing product artwork, displayed without recoloring.
 
-The earlier French storefront is preserved in `previous-storefront.html` and `src/landing.*`.
+The catalog displays four product columns on desktop and two on phones. Published products appear automatically; sorting, search, categories, collections and loading more work with a growing catalog. A single-product launch layout expands naturally as products are added. Collection cards use real member products and show the minimum price explicitly for collections with multiple products. Fragrance close-ups remain identified as contents of the pack, rather than separately priced products.
+
+The earlier Kolchizwine landing component is preserved in `src/ReferenceLanding.tsx`; the earlier French storefront is preserved in `previous-storefront.html` and `src/landing.*`.
 
 ## Deployment and continuous integration
 
@@ -81,4 +83,12 @@ The production deployment targets the isolated `aron` Virtualmin account, with a
 
 `deploy/install-runtime.sh` installs Node.js v24.24.0 into the account's application directory and verifies the official archive checksum. It does not change the server's global Node.js installation.
 
-The public hostname is `aron.ma`. Its DNS A record must point to `89.117.61.146`, and `www` should point to `aron.ma`. A publicly trusted certificate must be issued through Virtualmin after DNS reaches this server. Server deployment alone does not update DNS hosted at the domain's existing DNS provider.
+The public hostname is `aron.ma`. DNS now points to `89.117.61.146`, and `www` points to `aron.ma`. HTTP redirects to HTTPS. At the latest verification the server still presented a self-signed certificate; the `aron` hosting login was denied SSL-management permission. A Virtualmin administrator must install a trusted certificate before public launch. Server deployment and CI/CD success do not establish browser trust.
+
+An authorized server administrator can issue and enable automatic renewal with:
+
+```sh
+virtualmin generate-letsencrypt-cert --domain aron.ma --host aron.ma --host www.aron.ma --renew --web --check-first
+```
+
+After issuance, verify `https://aron.ma/api/health` and `https://www.aron.ma` using normal certificate validation. Keep `COOKIE_SECURE=1`; do not work around a certificate error by disabling HTTPS or certificate checks.
