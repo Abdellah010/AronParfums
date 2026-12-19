@@ -105,6 +105,35 @@ fi
 
 install -m 644 "$RELEASE/deploy/public_html/.htaccess" "$PUBLIC_HTML/.htaccess.next"
 mv -f "$PUBLIC_HTML/.htaccess.next" "$PUBLIC_HTML/.htaccess"
+
+# Check the actual Apache entry page as well as the Node health endpoint.
+# A local certificate pin verifies this server while an initial self-signed
+# certificate is awaiting administrator replacement. It does not establish
+# public browser trust; a normal CA-validated request is always tried first.
+FRONTEND_CHECK="$(mktemp "$SHARED/run/homepage-XXXXXX")"
+if { curl --fail --silent --max-time 15 --resolve aron.ma:443:89.117.61.146 \
+       https://aron.ma/ --output "$FRONTEND_CHECK" ||
+     curl --fail --silent --show-error --max-time 15 --cacert "$HOME/ssl.cert" \
+       --resolve aron.ma:443:89.117.61.146 https://aron.ma/ --output "$FRONTEND_CHECK"; } &&
+     cmp --silent "$RELEASE/dist/index.html" "$FRONTEND_CHECK"; then
+  rm -f -- "$FRONTEND_CHECK"
+else
+  rm -f -- "$FRONTEND_CHECK"
+  if [[ -f "$PREVIOUS_HTACCESS" ]]; then
+    install -m 644 "$PREVIOUS_HTACCESS" "$PUBLIC_HTML/.htaccess"
+  else
+    rm -f -- "$PUBLIC_HTML/.htaccess"
+  fi
+  stop_service || true
+  if [[ -n "$PREVIOUS" && -d "$PREVIOUS" ]]; then
+    ln -sfn "$PREVIOUS" "$APP_ROOT/current.rollback"
+    mv -Tf "$APP_ROOT/current.rollback" "$APP_ROOT/current"
+    install -m 750 "$PREVIOUS/deploy/start-services.sh" "$APP_ROOT/start-services.sh"
+    ARON_DEPLOY_START=1 "$APP_ROOT/start-services.sh"
+  fi
+  echo 'Apache did not serve the expected homepage; previous release restored when available.' >&2
+  exit 1
+fi
 install -m 750 "$RELEASE/deploy/ci-entrypoint.sh" "$APP_ROOT/ci-entrypoint.sh"
 install -m 750 "$RELEASE/deploy/deploy.sh" "$APP_ROOT/deploy.sh.next"
 mv -f "$APP_ROOT/deploy.sh.next" "$APP_ROOT/deploy.sh"

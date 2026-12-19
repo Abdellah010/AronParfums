@@ -81,6 +81,8 @@ The production deployment targets the isolated `aron` Virtualmin account, with a
 
 `deploy/deploy.sh` creates a separate release per commit, builds with a private Node.js 24 runtime, preserves the SQLite database and uploads in `shared/data`, backs up existing data before updates, checks application health, and restores the previous release if startup fails. A per-account cron entry checks the service every minute and starts it after a reboot. The application listens on loopback port 30289; Apache forwards the ARON virtual host to it. Other hosted stores are not modified.
 
+Apache explicitly uses `DirectoryIndex index.html`; inheriting the Virtualmin PHP index order can return a homepage 404 while API health still passes. Deployment also fetches the actual Apache homepage and compares it with the new release's HTML. A mismatch restores the previous application and Apache rules. This edge check first uses normal CA validation, then the hosting account's known server certificate for the initial self-signed setup; public certificate trust is a separate launch requirement.
+
 `deploy/install-runtime.sh` installs Node.js v24.24.0 into the account's application directory and verifies the official archive checksum. It does not change the server's global Node.js installation.
 
 The public hostname is `aron.ma`. DNS now points to `89.117.61.146`, and `www` points to `aron.ma`. HTTP redirects to HTTPS. At the latest verification the server still presented a self-signed certificate; the `aron` hosting login was denied SSL-management permission. A Virtualmin administrator must install a trusted certificate before public launch. Server deployment and CI/CD success do not establish browser trust.
