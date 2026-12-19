@@ -93,9 +93,9 @@ Apache explicitly uses `DirectoryIndex index.html`; inheriting the Virtualmin PH
 
 `deploy/install-runtime.sh` installs Node.js v24.24.0 into the account's application directory and verifies the official archive checksum. It does not change the server's global Node.js installation.
 
-The public hostname is `aron.ma`. DNS now points to `89.117.61.146`, and `www` points to `aron.ma`. HTTP redirects to HTTPS. At the latest verification the server still presented a self-signed certificate; the `aron` hosting login was denied SSL-management permission. A Virtualmin administrator must install a trusted certificate before public launch. Server deployment and CI/CD success do not establish browser trust.
+The public hostname is `aron.ma`. DNS points to `89.117.61.146`, and `www` points to `aron.ma`. HTTP redirects to HTTPS. Normal public certificate validation now succeeds for both hostnames with a Let's Encrypt certificate expiring on 19 March 2027; `www` redirects to the canonical hostname. The earlier self-signed certificate has been replaced. The `aron` hosting login does not have SSL-management permission, so certificate management and renewal remain the responsibility of an authorized Virtualmin administrator.
 
-An authorized server administrator can issue and enable automatic renewal with:
+If the certificate needs to be reissued, an authorized server administrator can issue it and enable automatic renewal with:
 
 ```sh
 virtualmin generate-letsencrypt-cert --domain aron.ma --host aron.ma --host www.aron.ma --renew --web --check-first
