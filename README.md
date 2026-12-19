@@ -75,4 +75,10 @@ Put the application behind your hosting provider's HTTPS reverse proxy. Set `ALL
 
 The container generates a new administrator account in its persistent volume on first boot. Existing development credentials and customer records are not copied into the image. Retrieve the initial credential file through the hosting console and change its password at `/admin`.
 
-Live deployment and its CI/CD delivery step require the hosting provider/server address and authentication type. Hosting credentials belong in GitHub Actions secrets or the provider's secret store; never in workflow files or Git. The production domain and deployment target have not yet been configured.
+The production deployment targets the isolated `aron` Virtualmin account, with application files in `/home/aron/apps/aron`. On a successful `main` build, GitHub Actions deploys that exact tested commit over a command-restricted SSH key. The account password is not used by the workflow. Host identity is pinned in `PROD_KNOWN_HOSTS`; the four `PROD_*` values are stored as Actions secrets.
+
+`deploy/deploy.sh` creates a separate release per commit, builds with a private Node.js 24 runtime, preserves the SQLite database and uploads in `shared/data`, backs up existing data before updates, checks application health, and restores the previous release if startup fails. A per-account cron entry checks the service every minute and starts it after a reboot. The application listens on loopback port 30289; Apache forwards the ARON virtual host to it. Other hosted stores are not modified.
+
+`deploy/install-runtime.sh` installs Node.js v24.24.0 into the account's application directory and verifies the official archive checksum. It does not change the server's global Node.js installation.
+
+The public hostname is `aron.ma`. Its DNS A record must point to `89.117.61.146`, and `www` should point to `aron.ma`. A publicly trusted certificate must be issued through Virtualmin after DNS reaches this server. Server deployment alone does not update DNS hosted at the domain's existing DNS provider.
