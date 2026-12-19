@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { initialSettings, initialCategories, initialProducts } from './seed.mjs';
+import { applyCatalogUpdates } from './catalog-updates.mjs';
+import { applyCatalogTranslations } from './catalog-translations.mjs';
 
 const scrypt = promisify(scryptCallback);
 export async function hashPassword(password) {
@@ -48,6 +50,8 @@ export async function openDatabase(dataDirectory = process.env.ARON_DATA_DIR || 
       db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
+  applyCatalogUpdates(db);
+  applyCatalogTranslations(db);
   if (!db.prepare('SELECT id FROM admins LIMIT 1').get()) {
     const email = process.env.ARON_ADMIN_EMAIL || 'admin@aron.ma';
     const password = process.env.ARON_ADMIN_PASSWORD || randomBytes(18).toString('base64url');
@@ -60,10 +64,10 @@ export async function openDatabase(dataDirectory = process.env.ARON_DATA_DIR || 
 
 export const getSettings = db => JSON.parse(db.prepare('SELECT value FROM settings WHERE id=1').get().value);
 export function productFromRow(db, row) {
-  return { id:row.id, name:row.name, slug:row.slug, description:row.description, price:row.price, categoryId:row.category_id, images:JSON.parse(row.images), highlights:JSON.parse(row.highlights), active:Boolean(row.active), featured:Boolean(row.featured), stock:row.stock, badge:row.badge, collectionIds:db.prepare('SELECT collection_id FROM collection_products WHERE product_id=?').all(row.id).map(r=>r.collection_id), createdAt:row.created_at, updatedAt:row.updated_at };
+  return { id:row.id, name:row.name, slug:row.slug, description:row.description, price:row.price, categoryId:row.category_id, images:JSON.parse(row.images), highlights:JSON.parse(row.highlights), active:Boolean(row.active), featured:Boolean(row.featured), stock:row.stock, badge:row.badge, translations:JSON.parse(row.translations||'{}'), collectionIds:db.prepare('SELECT collection_id FROM collection_products WHERE product_id=?').all(row.id).map(r=>r.collection_id), createdAt:row.created_at, updatedAt:row.updated_at };
 }
 export function taxonomyFromRow(db, row, collection = false) {
-  return { id:row.id, name:row.name, slug:row.slug, description:row.description, active:Boolean(row.active), sortOrder:row.sort_order, ...(collection ? { featured:Boolean(row.featured), productIds:db.prepare('SELECT product_id FROM collection_products WHERE collection_id=?').all(row.id).map(r=>r.product_id) } : {}) };
+  return { id:row.id, name:row.name, slug:row.slug, description:row.description, translations:JSON.parse(row.translations||'{}'), active:Boolean(row.active), sortOrder:row.sort_order, ...(collection ? { featured:Boolean(row.featured), productIds:db.prepare('SELECT product_id FROM collection_products WHERE collection_id=?').all(row.id).map(r=>r.product_id) } : {}) };
 }
 export function orderFromRow(row) {
   return { id:row.id, reference:row.reference, customer:JSON.parse(row.customer), items:JSON.parse(row.items), subtotal:row.subtotal, shippingFee:row.shipping_fee, total:row.total, status:row.status, paymentMethod:row.payment_method, notes:row.notes, createdAt:row.created_at, updatedAt:row.updated_at };

@@ -26,6 +26,22 @@ function ids(value) {
 const bool = value => { if (typeof value !== 'boolean') fail('Valeur invalide.'); return value; };
 function slug(value) { const result = text(value, 'URL', 100, true); if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result)) fail('Utilisez des lettres minuscules, chiffres et tirets pour l’URL.'); return result; }
 function sortOrder(value) { if (!Number.isInteger(value) || value < 0 || value > 10000) fail('Ordre invalide.'); return value; }
+function contentTranslations(value,product=false){
+  if(value===undefined)return undefined;
+  if(!value||typeof value!=='object'||Array.isArray(value))fail('Traduction invalide.');
+  if(value.fr===undefined)return{};
+  const fr=value.fr;if(!fr||typeof fr!=='object'||Array.isArray(fr))fail('Traduction invalide.');
+  const result={name:text(fr.name??'','nom français',150),description:text(fr.description??'','description française',product?6000:1000)};
+  if(product){result.badge=text(fr.badge??'','badge français',80);if(fr.highlights!==undefined&&!Array.isArray(fr.highlights))fail('Avantages français invalides.');result.highlights=(fr.highlights||[]).filter(item=>typeof item!=='string'||item.trim()).map(item=>text(item,'avantage français',200,true)).slice(0,8);}
+  return{fr:result};
+}
+function settingsTranslations(value,previous){
+  if(value===undefined)return previous||{};
+  if(!value||typeof value!=='object'||Array.isArray(value))fail('Traduction invalide.');
+  if(value.fr===undefined)return{};
+  const fr=value.fr;if(!fr||typeof fr!=='object'||Array.isArray(fr))fail('Traduction invalide.');
+  return{fr:{tagline:text(fr.tagline??'','signature française',200),announcement:text(fr.announcement??'','annonce française',300),deliveryText:text(fr.deliveryText??'','livraison en français',1000)}};
+}
 const transitions = { new:['confirmed','cancelled'], confirmed:['shipped','cancelled'], shipped:['delivered','returned'], delivered:['returned'], cancelled:[], returned:[] };
 
 export function createApp({ db, dataDirectory, serveFrontend = false }) {
@@ -157,7 +173,7 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
     return values;
   }
   function productInput(body) {
-    const p={name:text(body.name,'nom',150,true),slug:slug(body.slug),description:text(body.description,'description',6000,true),price:amount(body.price,'prix'),categoryId:body.categoryId || null,images:validImages(body.images),highlights:Array.isArray(body.highlights) ? body.highlights.map(h=>text(h,'avantage',200,true)).slice(0,8) : [],active:bool(body.active),featured:bool(body.featured),stock:body.stock,badge:text(body.badge || '','badge',80),collectionIds:ids(body.collectionIds || [])};
+    const p={name:text(body.name,'nom',150,true),slug:slug(body.slug),description:text(body.description,'description',6000,true),price:amount(body.price,'prix'),categoryId:body.categoryId || null,images:validImages(body.images),highlights:Array.isArray(body.highlights) ? body.highlights.map(h=>text(h,'avantage',200,true)).slice(0,8) : [],active:bool(body.active),featured:bool(body.featured),stock:body.stock,badge:text(body.badge || '','badge',80),collectionIds:ids(body.collectionIds || []),translations:contentTranslations(body.translations,true)};
     if(p.active && p.price===null) fail('Renseignez un prix avant de publier le produit.');
     if(p.stock!==null && (!Number.isInteger(p.stock) || p.stock<0 || p.stock>1000000)) fail('Stock invalide.');
     if(p.categoryId && !db.prepare('SELECT id FROM categories WHERE id=?').get(p.categoryId)) fail('Catégorie introuvable.');
@@ -167,11 +183,13 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
   function saveProduct(req,res,next) {
     try {
       const p=productInput(req.body); const id=req.params.id || randomUUID(); const now=new Date().toISOString();
-      if(req.params.id && !db.prepare('SELECT id FROM products WHERE id=?').get(id)) fail('Produit introuvable.',404);
+      const previous=req.params.id?db.prepare('SELECT translations FROM products WHERE id=?').get(id):null;
+      if(req.params.id && !previous) fail('Produit introuvable.',404);
+      p.translations??=JSON.parse(previous?.translations||'{}');
       db.exec('BEGIN IMMEDIATE');
       try {
-        if(req.params.id) db.prepare('UPDATE products SET name=?,slug=?,description=?,price=?,category_id=?,images=?,highlights=?,active=?,featured=?,stock=?,badge=?,updated_at=? WHERE id=?').run(p.name,p.slug,p.description,p.price,p.categoryId,JSON.stringify(p.images),JSON.stringify(p.highlights),Number(p.active),Number(p.featured),p.stock,p.badge,now,id);
-        else db.prepare('INSERT INTO products(id,name,slug,description,price,category_id,images,highlights,active,featured,stock,badge,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,p.name,p.slug,p.description,p.price,p.categoryId,JSON.stringify(p.images),JSON.stringify(p.highlights),Number(p.active),Number(p.featured),p.stock,p.badge,now,now);
+        if(req.params.id) db.prepare('UPDATE products SET name=?,slug=?,description=?,price=?,category_id=?,images=?,highlights=?,active=?,featured=?,stock=?,badge=?,translations=?,updated_at=? WHERE id=?').run(p.name,p.slug,p.description,p.price,p.categoryId,JSON.stringify(p.images),JSON.stringify(p.highlights),Number(p.active),Number(p.featured),p.stock,p.badge,JSON.stringify(p.translations),now,id);
+        else db.prepare('INSERT INTO products(id,name,slug,description,price,category_id,images,highlights,active,featured,stock,badge,translations,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(id,p.name,p.slug,p.description,p.price,p.categoryId,JSON.stringify(p.images),JSON.stringify(p.highlights),Number(p.active),Number(p.featured),p.stock,p.badge,JSON.stringify(p.translations),now,now);
         db.prepare('DELETE FROM collection_products WHERE product_id=?').run(id);
         for(const collectionId of p.collectionIds) db.prepare('INSERT INTO collection_products(collection_id,product_id) VALUES(?,?)').run(collectionId,id);
         db.exec('COMMIT');
@@ -186,14 +204,16 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
     const save=(req,res,next)=> {
       try {
         const body=req.body;const id=req.params.id || randomUUID();const name=text(body.name,'nom',150,true);const url=slug(body.slug);const description=text(body.description || '','description',1000);const active=bool(body.active);const order=sortOrder(body.sortOrder??0);
-        if(req.params.id && !db.prepare(`SELECT id FROM ${table} WHERE id=?`).get(id)) fail('Élément introuvable.',404);
+        const previous=req.params.id?db.prepare(`SELECT translations FROM ${table} WHERE id=?`).get(id):null;
+        if(req.params.id && !previous) fail('Élément introuvable.',404);
+        const translations=contentTranslations(body.translations)??JSON.parse(previous?.translations||'{}');
         const selected=collection?ids(body.productIds || []):[];
         for(const productId of selected) if(!db.prepare('SELECT id FROM products WHERE id=?').get(productId)) fail('Produit introuvable.');
         const featured=collection?Number(bool(body.featured)):0;
         db.exec('BEGIN IMMEDIATE');
         try {
-          if(req.params.id) db.prepare(`UPDATE ${table} SET name=?,slug=?,description=?,active=?,sort_order=?${collection?',featured=?':''} WHERE id=?`).run(...[name,url,description,Number(active),order,...(collection?[featured]:[]),id]);
-          else db.prepare(`INSERT INTO ${table}(id,name,slug,description,active,sort_order${collection?',featured':''}) VALUES(?,?,?,?,?,?${collection?',?':''})`).run(...[id,name,url,description,Number(active),order,...(collection?[featured]:[])]);
+          if(req.params.id) db.prepare(`UPDATE ${table} SET name=?,slug=?,description=?,translations=?,active=?,sort_order=?${collection?',featured=?':''} WHERE id=?`).run(...[name,url,description,JSON.stringify(translations),Number(active),order,...(collection?[featured]:[]),id]);
+          else db.prepare(`INSERT INTO ${table}(id,name,slug,description,translations,active,sort_order${collection?',featured':''}) VALUES(?,?,?,?,?,?,?${collection?',?':''})`).run(...[id,name,url,description,JSON.stringify(translations),Number(active),order,...(collection?[featured]:[])]);
           if(collection){db.prepare('DELETE FROM collection_products WHERE collection_id=?').run(id);for(const productId of selected) db.prepare('INSERT INTO collection_products(collection_id,product_id) VALUES(?,?)').run(id,productId);}
           db.exec('COMMIT');
         }catch(error){db.exec('ROLLBACK');throw error;}
@@ -206,6 +226,7 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
   app.put('/api/admin/settings',(req,res,next)=> {
     try {
       const body=req.body;const settings={storeName:text(body.storeName,'boutique',100,true),tagline:text(body.tagline,'signature',200),announcement:text(body.announcement,'annonce',300),phone:text(body.phone,'téléphone',40),whatsapp:text(body.whatsapp,'WhatsApp',30),email:text(body.email,'email',150),shippingFee:amount(body.shippingFee,'livraison'),freeShippingThreshold:amount(body.freeShippingThreshold,'seuil de livraison offerte'),deliveryText:text(body.deliveryText,'information livraison',1000),acceptingOrders:bool(body.acceptingOrders)};
+      settings.translations=settingsTranslations(body.translations,getSettings(db).translations);
       if(settings.whatsapp && !/^\+?\d{8,15}$/.test(settings.whatsapp)) fail('Numéro WhatsApp invalide.');
       if(settings.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.email)) fail('Adresse e-mail invalide.');
       db.prepare('UPDATE settings SET value=? WHERE id=1').run(JSON.stringify(settings));res.json(settings);

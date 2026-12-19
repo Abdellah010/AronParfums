@@ -11,7 +11,7 @@ export default function CatalogSection({store,language,category,collection,onCat
   const [limit,setLimit]=useState(12);
   const ar=language==='ar';
   const filtered=useMemo(()=>{
-    const products=(store?.products||[]).filter(p=>(category==='all'||p.categoryId===category)&&(collection==='all'||p.collectionIds.includes(collection))&&normalize(`${p.name} ${p.description}`).includes(normalize(query)));
+    const products=(store?.products||[]).filter(p=>(category==='all'||p.categoryId===category)&&(collection==='all'||p.collectionIds.includes(collection))&&normalize(`${p.name} ${p.description} ${p.id==='aron-parfum-pack'?'citron mangue mango lemon vanille vanilla polish eclat':''}`).includes(normalize(query)));
     return products.sort((a,b)=>sort==='low'?(a.price??0)-(b.price??0):sort==='high'?(b.price??0)-(a.price??0):sort==='new'?b.createdAt.localeCompare(a.createdAt):Number(b.featured)-Number(a.featured));
   },[store,category,collection,query,sort]);
   useEffect(()=>setLimit(12),[category,collection,query,sort]);

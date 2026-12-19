@@ -23,7 +23,11 @@ The API runs on port 3001. The initial administrator email and generated passwor
 - Receive cash-on-delivery orders, confirm shipping charges, manage order status, save internal notes and export CSV.
 - See actual order counts and delivered revenue in the dashboard.
 
-The perfume pack starts at 199 DH and contains Citron, Mangue and Vanille, each 200 ml. Polish remains an unpublished product until its price and availability are configured. Shipping starts unspecified and must be confirmed before an order can be confirmed for dispatch. Set a shipping fee of 0 for free delivery.
+The ARON pack starts at 149 DH and contains four 200 ml bottles: Citron, Mangue, Vanille and Polish Éclat 4 en 1 (800 ml total). The individual polish SKU remains unpublished until its separate price and availability are configured. Shipping starts unspecified and must be confirmed before an order can be confirmed for dispatch. Set a shipping fee of 0 for free delivery.
+
+The homepage opens with seven distinct slideshow images. The first shows a clean car with all four products; the others cover Citron, Mangue, Vanille, Polish Éclat and two full-pack scenes. Navigation, pause/play, keyboard controls and reduced-motion preferences are supported. The seven optimized WebP assets are in `public/images/hero/`; price and descriptive copy are live HTML rather than baked into the images.
+
+`server/catalog-updates.mjs` applies the requested four-bottle offer to existing databases once. It preserves stock, publication status, custom uploaded product images, administrator accounts and historical order snapshots. Later price edits in Admin remain authoritative across restarts.
 
 Checkout uses current server prices and inventory. Retries are idempotent. Cancellation or return restores reserved stock once. Historical orders retain their original prices. Browser storage contains cart items only; customer details are stored with orders on the server.
 
@@ -58,6 +62,10 @@ API and browser tests use isolated temporary databases and never alter developme
 - `public/images/`: existing product artwork, displayed without recoloring.
 
 The catalog displays four product columns on desktop and two on phones. Published products appear automatically; sorting, search, categories, collections and loading more work with a growing catalog. A single-product launch layout expands naturally as products are added. Collection cards use real member products and show the minimum price explicitly for collections with multiple products. Fragrance close-ups remain identified as contents of the pack, rather than separately priced products.
+
+The customer storefront, product details, cart and checkout support French and Moroccan Arabic. The language preference and product quantities are saved locally; customer contact details are not. Administrators can edit French names, descriptions, badges, highlights and store announcements alongside the main Arabic content. Empty French fields fall back to the main content.
+
+The seven-image homepage presents the four-bottle pack at 149 DH. Offer and translation migrations run once, preserving historical order prices, administrator accounts and subsequent catalog edits. Image references and generation prompts are documented in `docs/hero-artwork.md`.
 
 The earlier Kolchizwine landing component is preserved in `src/ReferenceLanding.tsx`; the earlier French storefront is preserved in `previous-storefront.html` and `src/landing.*`.
 

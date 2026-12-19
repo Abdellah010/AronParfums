@@ -19,7 +19,7 @@ after(async()=>{if(server){await new Promise(resolve=>server.close(resolve));}db
 function requireSeparator(){return process.platform==='win32'?'\\':'/';}
 async function request(path,{method='GET',body,admin=true,headers={}}={}){const response=await fetch(url+path,{method,headers:{...(admin?{Cookie:cookie,'X-CSRF-Token':csrf}:{}),...(body!==undefined?{'Content-Type':'application/json'}:{}),...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})});const data=response.headers.get('content-type')?.includes('application/json')?await response.json():await response.text();return{response,data};}
 const customer={name:'Test customer',phone:'0612345678',city:'Casablanca',address:'Fictional test address',note:''};
-function orderBody(id='aron-parfum-pack',quantity=1,price=199){return{customer,items:[{id,quantity}],quotedSubtotal:price*quantity,quotedShipping:null,idempotencyKey:randomUUID()};}
+function orderBody(id='aron-parfum-pack',quantity=1,price=149){return{customer,items:[{id,quantity}],quotedSubtotal:price*quantity,quotedShipping:null,idempotencyKey:randomUUID()};}
 
 test('private admin APIs require a session and CSRF; foreign origins are rejected',async()=>{
   assert.equal((await request('/api/admin/data',{admin:false})).response.status,401);
@@ -30,7 +30,28 @@ test('private admin APIs require a session and CSRF; foreign origins are rejecte
 });
 
 test('public catalogue excludes drafts and hides customer data',async()=>{
-  const{data}=await request('/api/store',{admin:false});assert.equal(data.products.length,1);assert.equal(data.products[0].price,199);assert.equal(data.products[0].id,'aron-parfum-pack');assert.equal(data.products.some(p=>p.id==='aron-polish'),false);assert.equal('orders'in data,false);assert.equal('admins'in data,false);
+  const{data}=await request('/api/store',{admin:false});assert.equal(data.products.length,1);assert.equal(data.products[0].price,149);assert.equal(data.products[0].id,'aron-parfum-pack');assert.equal(data.products.some(p=>p.id==='aron-polish'),false);assert.equal('orders'in data,false);assert.equal('admins'in data,false);
+});
+
+test('French catalogue content persists and older admin payloads preserve translations',async()=>{
+ const store=(await request('/api/store',{admin:false})).data;
+ assert.equal(store.products[0].translations.fr.name,'Pack ARON · 4 produits');
+ for(const [resource,body] of [
+  ['categories',{name:'فئة تجريبية',slug:'bilingual-category',description:'AR category',active:true,sortOrder:9}],
+  ['collections',{name:'تشكيلة تجريبية',slug:'bilingual-collection',description:'AR collection',active:true,featured:false,sortOrder:9,productIds:[]}],
+  ['products',{name:'منتوج تجريبي',slug:'bilingual-product',description:'AR product',price:29,categoryId:null,images:['/images/label-1.png'],highlights:[],active:false,featured:false,stock:2,badge:'',collectionIds:[]}],
+ ]){
+  const translations={fr:{name:'Contenu français',description:'Description en français',...(resource==='products'?{badge:'Nouveau',highlights:['Premier avantage']}: {})}};
+  const created=await request('/api/admin/'+resource,{method:'POST',body:{...body,translations}});assert.equal(created.response.status,201);assert.deepEqual(created.data.translations,translations);
+  const updated=await request(`/api/admin/${resource}/${created.data.id}`,{method:'PUT',body:{...body,name:'Updated base content'}});assert.equal(updated.response.status,200);assert.deepEqual(updated.data.translations,translations);
+  const invalid=await request(`/api/admin/${resource}/${created.data.id}`,{method:'PUT',body:{...body,translations:{fr:{name:'x'.repeat(151)}}}});assert.equal(invalid.response.status,400);
+ }
+ const settings=store.settings;const fr={tagline:'Une signature française',announcement:'Annonce française',deliveryText:'Livraison confirmée avec vous'};
+ assert.equal((await request('/api/admin/settings',{method:'PUT',body:{...settings,translations:{fr}}})).response.status,200);
+ const {translations,...legacySettings}=settings;
+ await request('/api/admin/settings',{method:'PUT',body:legacySettings});
+ assert.deepEqual((await request('/api/store',{admin:false})).data.settings.translations.fr,fr);
+ await request('/api/admin/settings',{method:'PUT',body:settings});
 });
 
 test('categories, collections and products persist, filter publicly, and enforce relationships',async()=>{
@@ -74,7 +95,7 @@ test('order transitions require confirmed delivery, reject stale updates and rel
 test('settings, uploads and exports remain protected and validate their input',async()=>{
   const{data}=await request('/api/admin/data');const settings={...data.settings,shippingFee:25,freeShippingThreshold:500,announcement:'Test announcement'};
   assert.equal((await request('/api/admin/settings',{method:'PUT',body:settings})).response.status,200);
-  const body=orderBody();body.quotedShipping=25;const result=await request('/api/orders',{method:'POST',body,admin:false});assert.equal(result.response.status,201);assert.equal(result.data.total,224);
+  const body=orderBody();body.quotedShipping=25;const result=await request('/api/orders',{method:'POST',body,admin:false});assert.equal(result.response.status,201);assert.equal(result.data.total,174);
   assert.equal((await request('/api/admin/uploads',{method:'POST',body:{mime:'image/svg+xml',data:Buffer.from('<svg/>').toString('base64')}})).response.status,400);
   const bytes=await readFile('public/images/label-1.png');const upload=await request('/api/admin/uploads',{method:'POST',body:{mime:'image/png',data:bytes.toString('base64')}});assert.equal(upload.response.status,201);assert.match(upload.data.url,/^\/uploads\/.+\.png$/);assert.equal((await request(upload.data.url,{admin:false})).response.status,200);
   assert.equal((await request('/api/admin/orders.csv',{admin:false})).response.status,401);
@@ -98,4 +119,21 @@ test('first sign-in requires a password change, removes setup credentials, and r
     assert.equal((await fetch(base+'/api/auth/me',{headers:{Cookie:second.cookie}})).status,401);
     assert.equal((await signIn(initial)).response.status,401);assert.equal((await signIn(newPassword)).response.status,200);
   }finally{if(localServer)await new Promise(r=>localServer.close(r));localDb?.close();assert.ok(resolve(folder).startsWith(resolve(tmpdir())+requireSeparator()));await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
+});
+
+test('the 149 DH four-bottle offer updates existing catalogues once and preserves historical orders',async()=>{
+ const folder=await mkdtemp(join(tmpdir(),'aron-offer-migration-'));let sample;
+ try{
+  sample=(await openDatabase(folder)).db;
+  sample.prepare('DELETE FROM catalog_updates WHERE id=?').run('2026-12-four-bottle-pack-149');
+  sample.prepare('UPDATE products SET price=?,images=? WHERE id=?').run(199,JSON.stringify(['/images/label-1.png','/images/label-2.png','/images/label-3.png']),'aron-parfum-pack');
+  const settings=JSON.parse(sample.prepare('SELECT value FROM settings WHERE id=1').get().value);settings.announcement='باك البارفانات: الحامض، المانڭو والفاني بـ199 درهم';sample.prepare('UPDATE settings SET value=? WHERE id=1').run(JSON.stringify(settings));
+  const historicalItem=[{id:'aron-parfum-pack',name:'Historical three-perfume pack',unitPrice:199,quantity:1,total:199,image:'/images/label-1.png'}];const now=new Date().toISOString();
+  sample.prepare('INSERT INTO orders(id,reference,customer,items,subtotal,total,idempotency_key,fingerprint,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),'HISTORICAL-TEST',JSON.stringify(customer),JSON.stringify(historicalItem),199,199,randomUUID(),'historical-fixture',now,now);
+  sample.close();sample=(await openDatabase(folder)).db;
+  const product=sample.prepare('SELECT * FROM products WHERE id=?').get('aron-parfum-pack');assert.equal(product.price,149);assert.equal(JSON.parse(product.images).length,4);assert.ok(product.description.includes('بوليش'));
+  const historical=sample.prepare('SELECT * FROM orders WHERE reference=?').get('HISTORICAL-TEST');assert.equal(historical.total,199);assert.deepEqual(JSON.parse(historical.items),historicalItem);
+  assert.ok(JSON.parse(sample.prepare('SELECT value FROM settings WHERE id=1').get().value).announcement.includes('149'));
+  sample.prepare('UPDATE products SET price=? WHERE id=?').run(169,'aron-parfum-pack');sample.close();sample=(await openDatabase(folder)).db;assert.equal(sample.prepare('SELECT price FROM products WHERE id=?').get('aron-parfum-pack').price,169);
+ }finally{sample?.close();assert.ok(resolve(folder).startsWith(resolve(tmpdir())+requireSeparator()));await rm(folder,{recursive:true,force:true,maxRetries:5,retryDelay:100});}
 });

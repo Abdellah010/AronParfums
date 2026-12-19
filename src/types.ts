@@ -1,7 +1,8 @@
-export type StoreProduct={id:string;name:string;slug:string;description:string;price:number|null;categoryId:string|null;images:string[];highlights:string[];active:boolean;featured:boolean;stock:number|null;badge:string;collectionIds:string[];createdAt:string;updatedAt:string};
-export type Category={id:string;name:string;slug:string;description:string;active:boolean;sortOrder:number};
+export type FrenchContent={name?:string;description?:string;badge?:string;highlights?:string[]};
+export type StoreProduct={id:string;name:string;slug:string;description:string;price:number|null;categoryId:string|null;images:string[];highlights:string[];active:boolean;featured:boolean;stock:number|null;badge:string;collectionIds:string[];createdAt:string;updatedAt:string;translations?:{fr?:FrenchContent}};
+export type Category={id:string;name:string;slug:string;description:string;active:boolean;sortOrder:number;translations?:{fr?:FrenchContent}};
 export type Collection=Category&{featured:boolean;productIds:string[]};
-export type StoreSettings={storeName:string;tagline:string;announcement:string;phone:string;whatsapp:string;email:string;shippingFee:number|null;freeShippingThreshold:number|null;deliveryText:string;acceptingOrders:boolean};
+export type StoreSettings={storeName:string;tagline:string;announcement:string;phone:string;whatsapp:string;email:string;shippingFee:number|null;freeShippingThreshold:number|null;deliveryText:string;acceptingOrders:boolean;translations?:{fr?:{tagline?:string;announcement?:string;deliveryText?:string}}};
 export type StoreData={products:StoreProduct[];categories:Category[];collections:Collection[];settings:StoreSettings};
 export type Customer={name:string;phone:string;city:string;address:string;note:string};
 export type OrderStatus='new'|'confirmed'|'shipped'|'delivered'|'cancelled'|'returned';

@@ -32,7 +32,7 @@ try {
   assert.equal((await fetch(`${url}/admin`)).status, 200);
   assert.equal((await fetch(`${url}/api/admin/data`)).status, 401);
   const store = await (await fetch(`${url}/api/store`)).json();
-  assert.equal(store.products.find(product => product.id === 'aron-parfum-pack').price, 199);
+  assert.equal(store.products.find(product => product.id === 'aron-parfum-pack').price, 149);
   assert.notEqual(docker('exec', name, 'id', '-u'), '0', 'Run the store as an unprivileged user.');
   docker('exec', name, 'node', '--input-type=module', '-e', `
     import { DatabaseSync } from 'node:sqlite';
