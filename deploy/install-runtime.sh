@@ -6,7 +6,7 @@ umask 027
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'This runtime requires Linux x86_64.' >&2; exit 78; }
 ROOT="$HOME/apps/aron/runtime"
 VERSION=24.24.0
-CHECKSUM=e18ff625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+CHECKSUM=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
 TARGET="$ROOT/node-v$VERSION"
 ARCHIVE="$ROOT/node-v$VERSION-linux-x64.tar.xz"
 mkdir -p "$ROOT"
