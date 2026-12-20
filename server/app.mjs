@@ -2,9 +2,10 @@ import express from 'express';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync, existsSync, unlinkSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, unlinkSync, readFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { getSettings, hashPassword, verifyPassword, productFromRow, taxonomyFromRow, orderFromRow } from './database.mjs';
+import {getAdminPath,isAdminPage,isOldAdminPage,adminPageHtml} from './admin-path.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const round = value => Math.round(value * 100) / 100;
@@ -46,6 +47,7 @@ const transitions = { new:['confirmed','cancelled'], confirmed:['shipped','cance
 
 export function createApp({ db, dataDirectory, serveFrontend = false }) {
   const app = express();
+  const adminPath=getAdminPath(dataDirectory);
   const uploadsDirectory = resolve(dataDirectory, 'uploads');
   mkdirSync(uploadsDirectory, { recursive: true });
   app.disable('x-powered-by');
@@ -266,7 +268,21 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
     }catch(error){next(error);}
   });
   app.use('/api',(_req,res)=>res.status(404).json({error:'Route introuvable.'}));
-  if(serveFrontend){const dist=resolve('dist');app.get('/kolchi.html',(_req,res)=>res.redirect('/'));app.use(express.static(dist,{dotfiles:'deny'}));app.get('/{*path}',(req,res)=>{if(extname(req.path))return res.sendStatus(404);res.sendFile(resolve(dist,'index.html'));});}
+  if(serveFrontend){
+    const dist=resolve('dist');
+    app.use((req,res,next)=>{
+      if(isOldAdminPage(req.path))return res.sendStatus(404);
+      if(isAdminPage(req.path,adminPath)){
+        if(!['GET','HEAD'].includes(req.method))return res.sendStatus(404);
+        res.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow, noarchive','Referrer-Policy':'no-referrer'});
+        return res.type('html').send(adminPageHtml(readFileSync(resolve(dist,'index.html'),'utf8'),adminPath));
+      }
+      next();
+    });
+    app.get('/kolchi.html',(_req,res)=>res.redirect('/'));
+    app.use(express.static(dist,{dotfiles:'deny'}));
+    app.get('/{*path}',(req,res)=>{if(extname(req.path))return res.sendStatus(404);res.sendFile(resolve(dist,'index.html'));});
+  }
   app.use((error,_req,res,_next)=> {
     if(error.code?.startsWith('SQLITE_CONSTRAINT') || (Number(error.errcode)&255)===19) return res.status(409).json({error:'Cette URL existe déjà ou cet élément est encore utilisé.'});
     if(error.type==='entity.too.large') return res.status(413).json({error:'Fichier trop volumineux.'});

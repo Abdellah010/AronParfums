@@ -11,7 +11,7 @@ npm run dev
 
 Store: http://localhost:5173/
 
-Admin: http://localhost:5173/admin
+Admin: append the private address saved in `data/admin-path.txt` to `http://localhost:5173`.
 
 The API runs on port 3001. The initial administrator email and generated password are stored privately in `data/initial-admin.txt`. First sign-in requires a new password of at least 12 characters. Changing it deletes the setup credentials and revokes other sessions. Passwords are stored as salted hashes.
 
@@ -83,7 +83,7 @@ docker run -d --name aron --restart unless-stopped -p 127.0.0.1:3001:3001 --moun
 
 Put the application behind your hosting provider's HTTPS reverse proxy. Set `ALLOWED_ORIGINS` to the actual live origin. Set `TRUST_PROXY=1` only when requests pass through exactly one trusted proxy. The image enables secure session cookies; local HTTP testing needs `COOKIE_SECURE=0`.
 
-The container generates a new administrator account in its persistent volume on first boot. Existing development credentials and customer records are not copied into the image. Retrieve the initial credential file through the hosting console and change its password at `/admin`.
+The container generates a new administrator account and a private admin URL in its persistent volume on first boot. Existing development credentials and customer records are not copied into the image. Retrieve `initial-admin.txt` and `admin-path.txt` through the hosting console and change the initial password after signing in. The old `/admin` pages return 404 without redirecting, and the storefront has no admin link. The address is generated at runtime, persists across deployments, and is excluded from public HTML and compiled assets. Admin pages disable caching and indexing; session authentication, CSRF checks and login limits remain required. To set a different address, configure `ARON_ADMIN_PATH` on the server and restart; do not commit the actual private address to Git.
 
 The production deployment targets the isolated `aron` Virtualmin account, with application files in `/home/aron/apps/aron`. On a successful `main` build, GitHub Actions deploys that exact tested commit over a command-restricted SSH key. The account password is not used by the workflow. Host identity is pinned in `PROD_KNOWN_HOSTS`; the four `PROD_*` values are stored as Actions secrets.
 

@@ -57,7 +57,7 @@ export async function openDatabase(dataDirectory = process.env.ARON_DATA_DIR || 
     const password = process.env.ARON_ADMIN_PASSWORD || randomBytes(18).toString('base64url');
     if (password.length < 12) throw new Error('ARON_ADMIN_PASSWORD must contain at least 12 characters.');
     db.prepare('INSERT INTO admins(email,password_hash,must_change) VALUES(?,?,?)').run(email, await hashPassword(password), process.env.ARON_ADMIN_PASSWORD ? 0 : 1);
-    if (!process.env.ARON_ADMIN_PASSWORD) writeFileSync(resolve(dataDirectory, 'initial-admin.txt'), `ARON — private initial administrator credentials\n\nLogin: ${email}\nPassword: ${password}\n\nOpen http://localhost:5173/admin and change this password after signing in.\nThis file is excluded from Git and is never served by the website.\n`, { mode: 0o600 });
+    if (!process.env.ARON_ADMIN_PASSWORD) writeFileSync(resolve(dataDirectory, 'initial-admin.txt'), `ARON — private initial administrator credentials\n\nLogin: ${email}\nPassword: ${password}\n\nThe private admin address is saved in admin-path.txt in this directory. Change this password after signing in.\nThis file is excluded from Git and is never served by the website.\n`, { mode: 0o600 });
   }
   return { db, dataDirectory };
 }

@@ -29,7 +29,10 @@ try {
   createdVolume = true;
   const url = await start();
   assert.equal((await fetch(url)).status, 200);
-  assert.equal((await fetch(`${url}/admin`)).status, 200);
+  const adminPath=docker('exec',name,'node','--input-type=module','-e',"import{readFileSync}from'node:fs';process.stdout.write(readFileSync('/app/data/admin-path.txt','utf8').trim())");
+  assert.equal((await fetch(`${url}/admin`)).status, 404);
+  assert.equal((await fetch(url+adminPath)).status, 200);
+  assert.equal((await (await fetch(url)).text()).includes(adminPath),false);
   assert.equal((await fetch(`${url}/api/admin/data`)).status, 401);
   const store = await (await fetch(`${url}/api/store`)).json();
   assert.equal(store.products.find(product => product.id === 'aron-parfum-pack').price, 149);
@@ -51,6 +54,7 @@ try {
   const restored = await (await fetch(`${replacement}/api/store`)).json();
   assert.equal(restored.settings.storeName, 'Persistence check', 'Database survives container replacement.');
   assert.equal((await fetch(`${replacement}/uploads/persistence.png`)).status, 200, 'Uploads survive container replacement.');
+  assert.equal((await fetch(replacement+adminPath)).status,200,'Private admin address survives container replacement.');
   console.log('Production container passed: storefront, admin protection, non-root execution, persistent database and uploads.');
 } finally {
   if (createdContainer) docker('rm', '--force', name);
