@@ -6,13 +6,15 @@
     <meta name="theme-color" content="#171610" />
     <meta name="description" content="Découvrez le pack ARON : trois parfums voiture et Polish Éclat 4 en 1. Quatre flacons à 149 DH, avec paiement à la livraison." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/brand-loader.css" />
+    <link rel="preload" href="/images/brand.png" as="image" />
     <title>ARON — Parfums et soin automobile</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@500;600;700;800&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="aron-loading-screen" role="status" aria-label="ARON" aria-busy="true"><img src="/images/brand.png" alt="ARON — Essence of Elegance" width="522" height="200" fetchpriority="high" /></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

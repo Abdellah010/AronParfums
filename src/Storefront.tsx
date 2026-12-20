@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, ArrowUpLeft, Check, CheckCircle2, ChevronDown, Minus, Plus, Search, ShieldCheck, ShoppingBag, X } from 'lucide-react';
 import ShopLanding from './ShopLanding';
+import BrandLoader from './BrandLoader';
 import ProductImage from './ProductImage';
 import { Dialog } from './Shared';
 import { api, ApiError } from './api';
@@ -226,6 +227,7 @@ export default function Storefront() {
     }, cart, true);
   };
   const results = store?.products.filter(p => normalize(`${p.name} ${p.description} ${p.id === 'aron-parfum-pack' ? 'citron mangue mango lemon vanille vanilla polish eclat' : ''}`).includes(normalize(query))) || [];
+  if (!rawStore && !loadError) return <BrandLoader/>;
   return <>
     {loadError && <div className="commerce-error-banner" role="alert"><span>{c.offline}</span><button onClick={() => void refresh()}>{c.retry}</button></div>}
     <ShopLanding store={store} language={language} onLanguageChange={changeLanguage} count={count} onCart={() => setPanel('cart')} onSearch={() => {

@@ -1,0 +1,18 @@
+.aron-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 32px;
+  box-sizing: border-box;
+  background: #000;
+}
+.aron-loading-screen img {
+  display: block;
+  width: min(320px, 72vw);
+  max-width: 100%;
+  height: auto;
+}
