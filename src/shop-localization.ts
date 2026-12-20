@@ -1,7 +1,7 @@
 import type {Fragrance} from './catalog';
 import type {StoreData} from './types';
 import type {ShopLanguage} from './ShopElements';
-export function savedShopLanguage():ShopLanguage{try{return localStorage.getItem('aron-language')==='fr'?'fr':'ar';}catch{return'ar';}}
+export function savedShopLanguage():ShopLanguage{try{return localStorage.getItem('aron-language')==='ar'?'ar':'fr';}catch{return'fr';}}
 export function localizedStore(store:StoreData|null,language:ShopLanguage):StoreData|null{
   if(!store||language==='ar')return store;
   const translate=<T extends {name:string;description:string;translations?:{fr?:{name?:string;description?:string}}}>(item:T):T=>({...item,name:item.translations?.fr?.name||item.name,description:item.translations?.fr?.description||item.description});

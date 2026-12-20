@@ -9,6 +9,7 @@ import { readSavedCart, shippingFor, type CartLine, type StoreData, type StorePr
 import { shopPrice, type ShopLanguage } from './ShopElements';
 import { localizedStore, localizedFragrance, savedShopLanguage, customerError } from './shop-localization';
 import { storefrontCopy } from './storefront-copy';
+import './checkout.css';
 import './styles.css';
 import './arabic.css';
 import './commerce.css';
@@ -146,7 +147,7 @@ export default function Storefront() {
     setInfo(value);
     setPanel('info');
   };
-  const submit = async (customer: Customer, items: CartLine[], clearCart: boolean) => {
+  const submit = async (customer: Pick<Customer, 'name' | 'phone' | 'address'>, items: CartLine[], clearCart: boolean) => {
     if (submittingRef.current) return false;
     if (!store) {
       setOrderError(c.loadFailed);
@@ -221,9 +222,7 @@ export default function Storefront() {
     await submit({
       name: String(data.get('name') || ''),
       phone: String(data.get('phone') || ''),
-      city: String(data.get('city') || ''),
-      address: String(data.get('address') || ''),
-      note: String(data.get('note') || '')
+      address: String(data.get('address') || '')
     }, cart, true);
   };
   const results = store?.products.filter(p => normalize(`${p.name} ${p.description} ${p.id === 'aron-parfum-pack' ? 'citron mangue mango lemon vanille vanilla polish eclat' : ''}`).includes(normalize(query))) || [];
@@ -249,7 +248,23 @@ export default function Storefront() {
             setOrderError('');
             setPanel('checkout');
           }}>{c.checkout} <ArrowLeft size={17} /></button><p className="demo-notice"><ShieldCheck size={14} /> {c.cod}</p></div></>}</Dialog>}
-    {panel === 'checkout' && <Dialog title={c.checkoutTitle} onClose={close} closeLabel={c.closeDialog}><div className="checkout"><button className="back-link" onClick={() => setPanel('cart')}>{c.backCart}</button><h2>{c.checkoutHeading}</h2><div className="checkout-notice"><ShieldCheck size={20} /><p>{c.checkoutNotice}</p></div><form onSubmit={checkout}><label>{c.name}<input name="name" autoComplete="name" maxLength={120} required /></label><label>{c.phone}<input name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder="0612345678" maxLength={25} required /></label><label>{c.city}<input name="city" autoComplete="address-level2" maxLength={100} required /></label><label>{c.address}<input name="address" autoComplete="street-address" maxLength={300} required /></label><label>{c.note}<input name="note" maxLength={500} /></label><div className="checkout-order">{lines.map(line => <div key={line.id}><span>{line.product.name} × {line.quantity}</span><b>{money((line.product.price ?? 0) * line.quantity)}</b></div>)}<div><span>{c.delivery}</span><span>{shipping === null ? c.confirmBeforeShipping : money(shipping)}</span></div><div className="total"><b>{shipping === null ? c.productsTotal : c.total}</b><b>{money(subtotal + (shipping ?? 0))}</b></div></div><label className="checkbox-label"><input type="checkbox" required />{c.consent}</label>{orderError && <p className="form-error" role="alert">{orderError}</p>}<button className="button button-dark full-width" disabled={submitting || !allowed || !lines.length}>{submitting ? c.sending : c.send}<ArrowLeft size={17} /></button></form></div></Dialog>}
+    {panel === 'checkout' && <Dialog title={c.checkoutTitle} onClose={close} closeLabel={c.closeDialog}>
+      <div className="checkout checkout-simple">
+        <h2>{c.checkoutHeading}</h2>
+        <form onSubmit={checkout}>
+          <label>{c.name}<input name="name" autoComplete="name" maxLength={120} required /></label>
+          <label>{c.phone}<input name="phone" type="tel" dir="ltr" autoComplete="tel" placeholder="0612345678" maxLength={25} required /></label>
+          <label>{c.address}<input name="address" autoComplete="street-address" placeholder={c.addressPlaceholder} maxLength={300} required /></label>
+          <div className="checkout-order">
+            {lines.map(line => <div key={line.id}><span>{line.product.name} × {line.quantity}</span><b>{money((line.product.price ?? 0) * line.quantity)}</b></div>)}
+            <div><span>{c.delivery}</span><span>{shipping === null ? c.confirmBeforeShipping : shipping === 0 ? c.free : money(shipping)}</span></div>
+            <div className="total"><b>{shipping === null ? c.excludingDelivery : c.total}</b><b>{money(subtotal + (shipping ?? 0))}</b></div>
+          </div>
+          {orderError && <p className="form-error" role="alert">{orderError}</p>}
+          <button className="button button-dark full-width" disabled={submitting || !allowed || !lines.length}>{submitting ? c.sending : c.buyNow}<ShoppingBag size={17} /></button>
+        </form>
+      </div>
+    </Dialog>}
     {panel === 'success' && receipt && <Dialog title={c.successTitle} onClose={close} closeLabel={c.closeDialog}><div className="success"><CheckCircle2 size={52} strokeWidth={1.2} /><span className="eyebrow dark-eyebrow">{c.thanks}</span><h2>{c.successHeading}</h2><p>{c.reference + ": "} <bdi dir="ltr"><strong>{receipt.reference}</strong></bdi></p><p className="success-note">{c.successMessage} {receipt.shippingFee === null ? c.shippingExcluded : ''}</p><p>{c.total + ": "} {money(receipt.total)}</p><button className="button button-dark" onClick={close}>{c.backStore} <ArrowUpLeft size={17} /></button></div></Dialog>}
     {panel === 'info' && <Dialog title={info === 'privacy' ? c.privacy : info === 'delivery' ? c.deliveryPayment : c.contact} onClose={close} closeLabel={c.closeDialog}><div className="info-panel"><span className="eyebrow dark-eyebrow">{c.store}</span><h2>{info === 'privacy' ? c.privacy : info === 'delivery' ? c.deliveryPayment : c.contact}</h2>{info === 'privacy' ? <><p>{c.privacyOne}</p><p>{c.privacyTwo}</p></> : info === 'delivery' ? <><p>{store?.settings.deliveryText}</p><p>{c.deliveryTerms} {c.shippingFee}: {store?.settings.shippingFee === null ? c.deliveryPending : money(store?.settings.shippingFee ?? 0)}.</p></> : <><p>{c.contactIntro}</p>{store?.settings.phone && <p><a href={`tel:${store.settings.phone}`}>{store.settings.phone}</a></p>}{store?.settings.email && <p><a href={`mailto:${store.settings.email}`}>{store.settings.email}</a></p>}{store?.settings.whatsapp && <p><a href={`https://wa.me/${store.settings.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer">{c.whatsapp}</a></p>}{!store?.settings.phone && !store?.settings.email && !store?.settings.whatsapp && <p>{c.noContacts}</p>}</>}</div></Dialog>}
   </>;

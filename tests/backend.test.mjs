@@ -92,6 +92,17 @@ test('order transitions require confirmed delivery, reject stale updates and rel
   await request(`/api/admin/orders/${order.id}`,{method:'PATCH',body:{status:'cancelled',shippingFee:20,notes:'Cancelled test',expectedUpdatedAt:cancelled.data.updatedAt}});assert.equal(db.prepare('SELECT stock FROM products WHERE id=?').get(p.id).stock,3);
 });
 
+test('checkout accepts only name, phone and address while validating all three',async()=>{
+ const body=orderBody();body.customer={name:'Simple checkout',phone:'0612345678',address:'Street 1, Casablanca'};
+ for(const field of ['name','phone','address']){
+  const incomplete={...body,customer:{...body.customer}};delete incomplete.customer[field];
+  assert.equal((await request('/api/orders',{method:'POST',body:incomplete,admin:false})).response.status,400);
+ }
+ const result=await request('/api/orders',{method:'POST',body,admin:false});assert.equal(result.response.status,201);
+ const order=(await request('/api/admin/data')).data.orders.find(order=>order.reference===result.data.reference);
+ assert.deepEqual(order.customer,{...body.customer,city:'',note:''});
+});
+
 test('settings, uploads and exports remain protected and validate their input',async()=>{
   const{data}=await request('/api/admin/data');const settings={...data.settings,shippingFee:25,freeShippingThreshold:500,announcement:'Test announcement'};
   assert.equal((await request('/api/admin/settings',{method:'PUT',body:settings})).response.status,200);

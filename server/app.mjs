@@ -105,7 +105,7 @@ export function createApp({ db, dataDirectory, serveFrontend = false }) {
       if (!settings.acceptingOrders) fail('الطلبات موقوفة مؤقتاً. عاود جرّب من بعد.',409);
       if (req.body.website) fail('الطلب ما تقبلش.');
       if (!customer || typeof customer !== 'object') fail('دخل معلومات التوصيل.');
-      const clean = { name:text(customer.name,'الاسم',120,true), phone:text(customer.phone,'الهاتف',30,true).replace(/[\s().-]/g,''), city:text(customer.city,'المدينة',100,true), address:text(customer.address,'العنوان',300,true), note:text(customer.note || '','ملاحظة',500) };
+      const clean = { name:text(customer.name,'الاسم',120,true), phone:text(customer.phone,'الهاتف',30,true).replace(/[\s().-]/g,''), city:text(customer.city ?? '','المدينة',100), address:text(customer.address,'العنوان',300,true), note:text(customer.note || '','ملاحظة',500) };
       if (!/^(?:\+212|0)[5-7]\d{8}$/.test(clean.phone)) fail('دخل رقم مغربي صحيح، بحال 0612345678.');
       if (!Array.isArray(items) || !items.length || items.length > 30) fail('السلة خاوية أو فيها خطأ.');
       const seen = new Set();
