@@ -23,7 +23,7 @@ export default function ShopLanding({store,language,onLanguageChange,count,onCar
   useEffect(()=>{document.title=`${name} — ${ar?'بارفانات ومنتوجات العناية بالسيارة':'Parfums et soin automobile'}`;},[name,ar]);
   useEffect(()=>{const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setMenu(false);setCategoryMenu(false);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[]);
   const goShop=(id='all',collectionId='all')=>{setCategory(id);setCollection(collectionId);setMenu(false);setCategoryMenu(false);document.getElementById('shop')?.scrollIntoView({behavior:'smooth'});};
-  const bandItems=products.length>1?products.map(p=>p.name):pack?bundleItems.map(f=>`${f.name} · ARON`):[name,ar?'الأناقة فكل مشوار':'L’élégance en route'];
+  const bandItems=products.length>1?products.map(p=>p.name):pack?bundleItems.map(f=>`${ar?f.name:f.latinName} · ARON`):[name,ar?'الأناقة فكل مشوار':'L’élégance en route'];
   const faq=[
     [ar?'شنو داخل فباك ARON؟':'Que contient le pack ARON ?',ar?`الحامض، المانڭو، الفاني وبوليش إيكلا 4 فـ1. أربع قنينات، كل واحدة بسعة 200 مل، مجموعين فباك واحد${pack?` بـ${shopPrice(pack.price??0)}`:''}.`:`Citron, Mangue, Vanille et Polish Éclat 4 en 1 : quatre flacons de 200 ml réunis dans un pack${pack?` à ${shopPrice(pack.price??0,'fr')}`:''}.`],
     [ar?'واش نقدر ناخد غير ريحة وحدة؟':'Les parfums sont-ils vendus séparément ?',ar?'المنتوجات الأربعة ديال هاد العرض كيتباعو مجموعين فباك واحد. الثمن اللي باين هو ثمن الباك كامل، ماشي ثمن قنينة وحدة.':'Les quatre produits de cette offre sont vendus ensemble. Le prix affiché correspond au pack complet.'],

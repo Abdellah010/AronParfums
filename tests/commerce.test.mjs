@@ -25,7 +25,7 @@ test('seven distinct hero slides describe the four-bottle pack and stay usable o
 test('French product details, cart and checkout retain the selected language after reloading',async()=>{
  const page=await browser.newPage({viewport:{width:390,height:844}});await page.goto(baseURL);
  await page.getByRole('button',{name:'Passer en français',exact:true}).click();
- await expect(page.locator('html')).toHaveAttribute('lang','fr');await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+ await expect(page.locator('html')).toHaveAttribute('lang','fr');await expect(page.locator('html')).toHaveAttribute('dir','ltr');await expect(page.locator('.ar-band-track')).toContainText('Citron');assert.equal(/[\u0600-\u06ff]/.test(await page.locator('.ar-band-track').innerText()),false);
  const card=page.locator('.ar-product-card[data-product-id="aron-parfum-pack"]');await expect(card).toContainText('Pack ARON · 4 produits');
  await card.locator('.ar-product-title').click();let dialog=page.getByRole('dialog');await expect(dialog).toContainText('Quatre flacons ARON');await expect(dialog).toContainText('Conseils d’utilisation');
  await dialog.getByRole('button',{name:/Ajouter au panier/}).click();await page.getByRole('button',{name:'Fermer la fenêtre',exact:true}).click();
