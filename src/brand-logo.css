@@ -1,0 +1,26 @@
+.ar-header .ar-brand-image,
+.ar-footer .ar-brand-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  min-width: 0;
+  max-width: 150px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #000;
+  line-height: 0;
+}
+.ar-brand-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: none;
+}
+.ar-footer .ar-brand-image { width: 190px; max-width: 190px; padding: 10px 14px; }
+.ar-catalog-note-logo { display: block; width: 190px; max-width: 100%; height: auto; background: #000; border-radius: 4px; padding: 8px 12px; box-sizing: border-box; }
+@media (max-width: 650px) {
+  .ar-header .ar-brand-image { width: 114px; max-width: 114px; padding: 4px 6px; }
+}

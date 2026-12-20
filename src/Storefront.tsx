@@ -16,6 +16,7 @@ import './arabic.css';
 import './commerce.css';
 import './shop-design.css';
 import './pack-slideshow.css';
+import './brand-logo.css';
 const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').toLowerCase();
 type Panel = 'cart' | 'search' | 'checkout' | 'success' | 'info' | null;
 export default function Storefront() {
